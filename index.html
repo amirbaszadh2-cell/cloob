@@ -18,8 +18,8 @@
   --ink-soft:#5B6764;
   --line:#D5DBD9;
   --accent:#0E8A86;
-  --accent-deep:#0A6360;
-  --accent-wash:#E3EFEE;
+  --accent-deep:color-mix(in srgb,var(--accent) 72%,#06302E);
+  --accent-wash:color-mix(in srgb,var(--accent) 11%,#FFFFFF);
   --panel:#FBFCFC;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -185,9 +185,9 @@ footer .wrap{display:flex;gap:6px;flex-wrap:wrap;justify-content:space-between}
 <header>
   <div class="wrap">
     <div class="mast">
-      <div class="wordmark">ابزار<b>ک</b></div>
-      <div class="tagline">ابزارهای کوچک اینترنت، بدون ثبت‌نام و بدون سرور</div>
-      <div class="local-badge">همه‌چیز محلی، در مرورگر خودت</div>
+      <div class="wordmark" id="site-name">ابزار<b>ک</b></div>
+      <div class="tagline" id="site-tagline">ابزارهای کوچک اینترنت، بدون ثبت‌نام و بدون سرور</div>
+      <div class="local-badge" id="site-badge">همه‌چیز محلی، در مرورگر خودت</div>
     </div>
   </div>
 </header>
@@ -306,7 +306,7 @@ footer .wrap{display:flex;gap:6px;flex-wrap:wrap;justify-content:space-between}
 
 <footer>
   <div class="wrap">
-    <span>ابزارک — همه محاسبات در مرورگر تو انجام می‌شود؛ هیچ داده‌ای به سروری فرستاده نمی‌شود.</span>
+    <span id="site-footer">ابزارک — همه محاسبات در مرورگر تو انجام می‌شود؛ هیچ داده‌ای به سروری فرستاده نمی‌شود.</span>
   </div>
 </footer>
 
@@ -2653,6 +2653,7 @@ tabs.forEach(function(t){
     t.setAttribute('aria-selected','true');
     document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active');});
     document.getElementById('p-'+t.dataset.p).classList.add('active');
+    if(window.abzarakLog)window.abzarakLog(t.dataset.p);
   });
 });
 
@@ -2792,6 +2793,66 @@ copy('hash-copy',function(){return document.getElementById('hash-out').textConte
 
 copy('pw-copy',function(){return pwOut.textContent;});
 
+})();
+</script>
+<script>
+/* ---------- تنظیمات و آمار (خوانده‌شده از پنل مدیریت) ---------- */
+(function(){
+"use strict";
+var DEF={
+  name:'ابزارک',
+  tagline:'ابزارهای کوچک اینترنت، بدون ثبت‌نام و بدون سرور',
+  badge:'همه‌چیز محلی، در مرورگر خودت',
+  accent:'#0E8A86',
+  footer:'ابزارک — همه محاسبات در مرورگر تو انجام می‌شود؛ هیچ داده‌ای به سروری فرستاده نمی‌شود.',
+  tools:{qr:true,pw:true,b64:true,url:true,cnt:true,hash:true}
+};
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+
+/* پیکربندی: پیش‌فرض ← config.json (روی هاست) ← ذخیره محلی مرورگر */
+var cfg=Object.assign({},DEF);
+function apply(){
+  document.documentElement.style.setProperty('--accent',cfg.accent);
+  var nm=document.getElementById('site-name');
+  if(nm)nm.textContent=cfg.name;
+  var set=function(id,v){var el=document.getElementById(id);if(el)el.textContent=v;};
+  set('site-tagline',cfg.tagline);
+  set('site-badge',cfg.badge);
+  set('site-footer',cfg.footer);
+  document.title=cfg.name+' — ابزارهای کاربردی اینترنت';
+  Object.keys(cfg.tools||{}).forEach(function(k){
+    var tab=document.querySelector('nav [data-p="'+k+'"]');
+    var pan=document.getElementById('p-'+k);
+    if(tab)tab.style.display=cfg.tools[k]?'':'none';
+    if(pan)pan.style.display=cfg.tools[k]?'':'none';
+  });
+  var active=document.querySelector('nav [aria-selected="true"]');
+  if(active&&active.style.display==='none'){
+    var first=null;
+    document.querySelectorAll('nav [role="tab"]').forEach(function(b){
+      if(!first&&b.style.display!=='none')first=b;
+    });
+    if(first)first.click();
+  }
+}
+if(location.protocol!=='file:'){
+  fetch('config.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+    if(j){Object.assign(cfg,j);apply();}
+  }).catch(function(){});
+}
+var saved=lsGet('abzarak:config');
+if(saved){try{Object.assign(cfg,JSON.parse(saved));}catch(e){}}
+apply();
+
+/* ثبت آمار بازدید هر ابزار */
+window.abzarakLog=function(id){
+  var s={};
+  try{s=JSON.parse(lsGet('abzarak:stats')||'{}');}catch(e){}
+  if(!s[id])s[id]={n:0,last:null};
+  s[id].n++;s[id].last=new Date().toISOString();
+  lsSet('abzarak:stats',JSON.stringify(s));
+};
 })();
 </script>
 </body>
