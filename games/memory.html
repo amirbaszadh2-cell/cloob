@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حافظه — گیم‌لند</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Vazirmatn,Tahoma,sans-serif}
+body{background:#0b1020;color:#eef1ff;display:flex;flex-direction:column;align-items:center;min-height:100vh}
+#top{display:flex;gap:24px;font-size:16px;font-weight:700;margin:14px 0}
+#top span{color:#ffd23f}
+#board{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(92vw,420px)}
+.card{aspect-ratio:1;border-radius:12px;background:#141b31;border:1px solid #232c4a;font-size:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .2s;user-select:none}
+.card:active{transform:scale(.95)}
+.card.open{background:#1d2a52;border-color:#4f7cff}
+.card.done{background:#123322;border-color:#2ecc71;opacity:.7}
+#ui{text-align:center;margin-top:18px}
+button{background:#ffd23f;color:#0b1020;border:none;border-radius:12px;padding:12px 34px;font-size:17px;font-weight:700;cursor:pointer}
+#msg{font-size:15px;min-height:22px;margin-bottom:10px}
+.back{color:#9aa6cf;text-decoration:none;font-size:13px;margin:16px 0}
+</style>
+</head>
+<body>
+<div id="top">حرکت: <span id="mv">0</span> بهترین: <span id="bs">—</span></div>
+<div id="board"></div>
+<div id="ui"><p id="msg">جفت‌های یکسان رو پیدا کن!</p><button id="btn">شروع دوباره</button></div>
+<a class="back" href="index.html">→ مرکز بازی</a>
+<script>
+const icons=["🎮","🚀","⚽","🎲","🎧","🍕","🌈","⚡"];
+const board=document.getElementById("board"),mv=document.getElementById("mv"),bs=document.getElementById("bs"),msg=document.getElementById("msg");
+let cards=[],first=null,lock=false,moves=0,best=+localStorage.getItem("gl_best_memory")||0;
+if(best)bs.textContent=best+" حرکت";
+function start(){
+ board.innerHTML="";first=null;lock=false;moves=0;mv.textContent=0;msg.textContent="جفت‌های یکسان رو پیدا کن!";
+ cards=[...icons,...icons].sort(()=>Math.random()-0.5);
+ cards.forEach((ic,i)=>{
+  const el=document.createElement("div");el.className="card";el.dataset.ic=ic;el.dataset.i=i;el.textContent="❓";
+  el.onclick=()=>flip(el);board.appendChild(el);
+ });
+}
+function flip(el){
+ if(lock||el.classList.contains("open")||el.classList.contains("done"))return;
+ el.classList.add("open");el.textContent=el.dataset.ic;
+ if(!first){first=el;return;}
+ moves++;mv.textContent=moves;
+ const a=first,b=el;first=null;
+ if(a.dataset.ic===b.dataset.ic){
+  a.classList.add("done");b.classList.add("done");
+  if(document.querySelectorAll(".done").length===16){
+   if(!best||moves<best){best=moves;localStorage.setItem("gl_best_memory",best);bs.textContent=best+" حرکت";}
+   msg.textContent="🎉 آفرین! با "+moves+" حرکت بردی";
+  }
+ }else{
+  lock=true;
+  setTimeout(()=>{a.classList.remove("open");a.textContent="❓";b.classList.remove("open");b.textContent="❓";lock=false;},700);
+ }
+}
+document.getElementById("btn").onclick=start;
+start();
+</script>
+</body>
+</html>
