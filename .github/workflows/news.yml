@@ -1,0 +1,36 @@
+name: همگام‌سازی گیم‌لند
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gameland-news
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    # جلوگیری از حلقه: به پوش‌های خودِ ربات واکنش نشان نده
+    if: github.event_name != 'push' || github.event.head_commit.author.name != 'github-actions[bot]'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: نصب Pillow برای فشرده‌سازی تصاویر
+        run: pip install pillow
+      - name: خواندن پست‌های کانال
+        run: python .github/scripts/fetch_news.py
+      - name: ثبت و انتشار تغییرات
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || (git commit -m "به‌روزرسانی اخبار گیم‌لند" && git push)
