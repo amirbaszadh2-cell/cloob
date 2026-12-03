@@ -14,7 +14,7 @@ import os
 import re
 import urllib.request
 
-CHANNEL = 'game_land'          # نام کاربری کانال
+CHANNEL = 'game_lande'         # نام کاربری کانال
 CHANNEL_ID = '5511348185'      # شناسه‌ی عددی کانال
 BASE = 'https://t.me/s/' + CHANNEL
 OUT = 'news.json'
