@@ -26,7 +26,9 @@ jobs:
           python-version: '3.12'
       - name: نصب Pillow برای فشرده‌سازی تصاویر
         run: pip install pillow
-      - name: خواندن پست‌های کانال
+      - name: خواندن پست‌های کانال بله
+        env:
+          BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
         run: python .github/scripts/fetch_news.py
       - name: ثبت و انتشار تغییرات
         run: |
