@@ -157,7 +157,15 @@ def main():
         })
 
     if not posts:
+        # عیب‌یابی: اگر هیچ پستی پیدا نشد، در لاگ بنویس صفحه چه داشته است
         print('no posts parsed; keeping existing news.json')
+        print('page length:', len(raw))
+        print('has message blocks:', raw.count('tgme_widget_message'))
+        print('has data-post:', raw.count('data-post='))
+        title = re.search(r'<title>([^<]*)</title>', raw)
+        print('page title:', title.group(1) if title else '(none)')
+        snippet = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', raw))[:300]
+        print('page snippet:', snippet)
         return
 
     merged = {p['id']: p for p in posts}
